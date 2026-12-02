@@ -5,14 +5,17 @@ import retrofit2.http.Query
 
 
 interface Api {
-
-    // tt15239678
+    @GET("/")
+    suspend fun searchMovieByName(
+        @Query("apikey") apiKey: String,
+        @Query("s") query: String,
+        @Query("type") type: String = "movie"
+    ): MoviesByNameResponse
 
     @GET("/")
-    suspend fun searchMovieByImdb(
+    suspend fun detailMovie(
         @Query("apikey") apiKey: String,
         @Query("i") query: String,
         @Query("type") type: String = "movie"
-    ): Movie
-
+    ): MovieDetailResponse
 }
