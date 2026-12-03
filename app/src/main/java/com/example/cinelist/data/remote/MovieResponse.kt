@@ -17,6 +17,7 @@ data class MovieDetailResponse(
     val Type: String,
     val Poster: String,
     val Response: String? = null,
+    val Error: String? = null,
     val Rated: String? = null,
     val Released: String? = null,
     val Runtime: String? = null,
