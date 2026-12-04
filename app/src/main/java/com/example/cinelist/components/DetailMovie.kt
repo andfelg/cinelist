@@ -49,8 +49,19 @@ fun DetailMovie(
             .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Button(onClick = onBack) {
-            Text("Volver")
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Button(onClick = onBack) {
+                Text("Volver")
+            }
+
+            Button(onClick = {}) {
+                Text("Guardar")
+            }
         }
 
         Box(
@@ -188,6 +199,12 @@ fun DetailMovie(
             }
         }
     }
+}
+
+
+@Composable
+private fun saveMovie(){
+
 }
 
 @Composable
