@@ -15,7 +15,7 @@ interface Api {
     @GET("/")
     suspend fun detailMovie(
         @Query("apikey") apiKey: String,
-        @Query("i") query: String,
+        @Query("i") imdbId: String,
         @Query("type") type: String = "movie"
     ): MovieDetailResponse
 }
