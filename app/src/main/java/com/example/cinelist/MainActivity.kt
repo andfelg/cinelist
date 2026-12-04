@@ -8,7 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.cinelist.ui.screens.MovieScreen
+import com.example.cinelist.ui.screens.AppNavigation
 import com.example.cinelist.ui.theme.CinelistTheme
 
 class MainActivity : ComponentActivity() {
@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             CinelistTheme {
-                MovieScreen()
+                AppNavigation()
             }
         }
     }
