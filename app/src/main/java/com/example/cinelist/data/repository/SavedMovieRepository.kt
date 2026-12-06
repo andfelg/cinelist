@@ -15,6 +15,9 @@ class SavedMovieRepository(
     suspend fun saveMovie(movie: MovieSaved) =
         movieSavedDao.save(movie)
 
+    suspend fun deleteMovie(imdbId: String): Boolean =
+        movieSavedDao.deleteById(imdbId) > 0
+
     suspend fun updateWatchedState(imdbId: String, isWatched: Boolean) =
         movieSavedDao.updateWatchedState(imdbId, isWatched)
 

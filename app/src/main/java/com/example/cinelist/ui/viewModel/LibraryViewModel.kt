@@ -73,6 +73,22 @@ class LibraryViewModel(
         }
     }
 
+    fun removeMovie(imdbId: String) {
+        viewModelScope.launch {
+            errorMessage = null
+
+            try {
+                val deleted = savedMovieRepository.deleteMovie(imdbId)
+
+                if (deleted) {
+                    savedMovies = savedMovies.filterNot { it.id == imdbId }
+                }
+            } catch (e: Exception) {
+                errorMessage = "No se pudo quitar: ${e.localizedMessage}"
+            }
+        }
+    }
+
     companion object {
         val Factory = viewModelFactory {
             initializer {

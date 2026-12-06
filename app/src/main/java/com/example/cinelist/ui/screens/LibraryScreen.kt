@@ -76,7 +76,8 @@ fun LibraryScreen(
                         SavedMovieCard(
                             movie = movie,
                             onWatchedChange = { viewModel.setWatched(movie.id, it) },
-                            onRatingChange = { viewModel.setRating(movie.id, it) }
+                            onRatingChange = { viewModel.setRating(movie.id, it) },
+                            onRemove = { viewModel.removeMovie(movie.id) }
                         )
                     }
                 }
@@ -89,7 +90,8 @@ fun LibraryScreen(
 private fun SavedMovieCard(
     movie: MovieSaved,
     onWatchedChange: (Boolean) -> Unit,
-    onRatingChange: (Double) -> Unit
+    onRatingChange: (Double) -> Unit,
+    onRemove: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -152,6 +154,16 @@ private fun SavedMovieCard(
                     rating = movie.userRating,
                     onRatingChange = onRatingChange
                 )
+
+                TextButton(
+                    onClick = onRemove,
+                    modifier = Modifier.align(Alignment.End)
+                ) {
+                    Text(
+                        text = "Quitar de guardados",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
         }
     }

@@ -21,6 +21,9 @@ interface MovieSavedDao {
     @Query("SELECT * FROM saved_movies ORDER BY title ASC")
     suspend fun getAll(): List<MovieSaved>
 
+    @Query("DELETE FROM saved_movies WHERE id = :id")
+    suspend fun deleteById(id: String): Int
+
     @Query("UPDATE saved_movies SET isWatched = :isWatched WHERE id = :id")
     suspend fun updateWatchedState(id: String, isWatched: Boolean): Int
 
