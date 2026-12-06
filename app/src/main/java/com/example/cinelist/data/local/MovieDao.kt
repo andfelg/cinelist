@@ -15,6 +15,9 @@ interface MovieSavedDao {
     @Query("SELECT EXISTS(SELECT 1 FROM saved_movies WHERE id = :id)")
     suspend fun isSaved(id: String): Boolean
 
+    @Query("SELECT * FROM saved_movies WHERE id = :id")
+    suspend fun getById(id: String): MovieSaved?
+
     @Query("SELECT * FROM saved_movies ORDER BY title ASC")
     suspend fun getAll(): List<MovieSaved>
 
