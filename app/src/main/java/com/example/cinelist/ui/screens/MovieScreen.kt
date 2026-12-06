@@ -24,6 +24,12 @@ fun MovieScreen(
 
     val selectedMovieId = viewModel.selectedMovieId
 
+    LaunchedEffect(selectedMovieId) {
+        if (selectedMovieId != null) {
+            viewModel.refreshSavedMovie()
+        }
+    }
+
     BackHandler(enabled = selectedMovieId != null) {
         viewModel.clearMovieDetail()
     }
@@ -33,8 +39,14 @@ fun MovieScreen(
             movie = viewModel.movieDetail,
             isLoading = viewModel.isDetailLoading,
             errorMessage = viewModel.detailErrorMessage,
+            savedMovie = viewModel.savedMovie,
+            isSaving = viewModel.isSavingMovie,
+            savedMovieError = viewModel.savedMovieError,
             onBack = viewModel::clearMovieDetail,
-            onRetry = { viewModel.loadMovieDetail(selectedMovieId) }
+            onRetry = { viewModel.loadMovieDetail(selectedMovieId) },
+            onSave = viewModel::saveCurrentMovie,
+            onWatchedChange = viewModel::setSavedMovieWatched,
+            onRatingChange = viewModel::setSavedMovieRating
         )
         return
     }

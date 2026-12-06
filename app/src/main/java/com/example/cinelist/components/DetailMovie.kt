@@ -19,6 +19,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.cinelist.R
+import com.example.cinelist.data.local.MovieSaved
 import com.example.cinelist.data.remote.MovieDetailResponse
 import com.example.cinelist.ui.theme.HighlightYellow
 import com.example.cinelist.ui.theme.LightGrayCard
@@ -40,8 +42,14 @@ fun DetailMovie(
     movie: MovieDetailResponse?,
     isLoading: Boolean,
     errorMessage: String?,
+    savedMovie: MovieSaved?,
+    isSaving: Boolean,
+    savedMovieError: String?,
     onBack: () -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onSave: () -> Unit,
+    onWatchedChange: (Boolean) -> Unit,
+    onRatingChange: (Double) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -49,8 +57,25 @@ fun DetailMovie(
             .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Button(onClick = onBack) {
-            Text("Volver")
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Button(onClick = onBack) {
+                Text("Volver")
+            }
+
+            Button(onClick = onSave, enabled = movie != null && savedMovie == null && !isSaving) {
+                Text(
+                    when {
+                        isSaving -> "Guardando..."
+                        savedMovie != null -> "Guardado"
+                        else -> "Guardar"
+                    }
+                )
+            }
         }
 
         Box(
@@ -161,6 +186,43 @@ fun DetailMovie(
                             }
                         }
 
+                        SectionCard(title = "Mi biblioteca") {
+                            if (savedMovie == null) {
+                                Text(
+                                    text = "Guarda la película para poder marcarla como vista y calificarla.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = infoColor
+                                )
+                            } else {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Vista",
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                    Switch(
+                                        checked = savedMovie.isWatched,
+                                        onCheckedChange = onWatchedChange
+                                    )
+                                }
+
+                                RatingSlider(
+                                    rating = savedMovie.userRating,
+                                    onRatingChange = onRatingChange
+                                )
+                            }
+
+                            savedMovieError?.let { message ->
+                                Text(
+                                    text = message,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                        }
+
                         movie.Plot?.takeIf { it.isNotBlank() }?.let { plot ->
                             SectionCard(title = "Sinopsis") {
                                 Text(
@@ -189,6 +251,7 @@ fun DetailMovie(
         }
     }
 }
+
 
 @Composable
 private fun SectionCard(
