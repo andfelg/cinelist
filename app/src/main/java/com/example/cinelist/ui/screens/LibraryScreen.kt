@@ -150,10 +150,18 @@ private fun SavedMovieCard(
                     )
                 }
 
-                RatingSlider(
-                    rating = movie.userRating,
-                    onRatingChange = onRatingChange
-                )
+                if (movie.isWatched) {
+                    RatingSlider(
+                        rating = movie.userRating,
+                        onRatingChange = onRatingChange
+                    )
+                } else {
+                    Text(
+                        text = "Marca la película como vista para poder calificarla.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
                 TextButton(
                     onClick = onRemove,
