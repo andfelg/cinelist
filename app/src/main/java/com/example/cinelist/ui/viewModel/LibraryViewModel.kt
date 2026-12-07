@@ -56,6 +56,13 @@ class LibraryViewModel(
     }
 
     fun setRating(imdbId: String, rating: Double) {
+        val movie = savedMovies.firstOrNull { it.id == imdbId }
+
+        if (movie == null || !movie.isWatched) {
+            errorMessage = "Solo puedes calificar una película marcada como vista"
+            return
+        }
+
         viewModelScope.launch {
             errorMessage = null
 
