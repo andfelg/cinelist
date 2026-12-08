@@ -95,6 +95,9 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
+    // WorkManager
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
+
     // Async Images
     // Carga de imágenes en Jetpack Compose
     implementation("io.coil-kt.coil3:coil-compose:3.6.3")

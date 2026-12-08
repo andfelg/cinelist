@@ -9,6 +9,9 @@ class SavedMovieRepository(
     suspend fun getSavedMovies(): List<MovieSaved> =
         movieSavedDao.getAll()
 
+    suspend fun countPendingMovies(): Int =
+        movieSavedDao.countPending()
+
     suspend fun getSavedMovie(imdbId: String): MovieSaved? =
         movieSavedDao.getById(imdbId)
 
