@@ -1,5 +1,15 @@
 package com.example.cinelist.ui.screens
 
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -7,18 +17,26 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.example.cinelist.R
 import com.example.cinelist.components.RatingSlider
 import com.example.cinelist.data.local.MovieSaved
+import com.example.cinelist.notifications.NotificationHelper
 import com.example.cinelist.ui.theme.LightGrayCard
 import com.example.cinelist.ui.viewModel.LibraryViewModel
 
@@ -26,6 +44,48 @@ import com.example.cinelist.ui.viewModel.LibraryViewModel
 fun LibraryScreen(
     viewModel: LibraryViewModel = viewModel(factory = LibraryViewModel.Factory)
 ) {
+    val context = LocalContext.current
+    var notificationsEnabled by remember {
+        mutableStateOf(NotificationHelper.areNotificationsEnabled(context))
+    }
+
+    LifecycleResumeEffect(Unit) {
+        notificationsEnabled = NotificationHelper.areNotificationsEnabled(context)
+        onPauseOrDispose { }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        notificationsEnabled = NotificationHelper.areNotificationsEnabled(context)
+
+        if (!granted) {
+            val activity = context.findActivity()
+            val permanentlyDenied = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                activity != null &&
+                !activity.shouldShowRequestPermissionRationale(
+                    Manifest.permission.POST_NOTIFICATIONS
+                )
+
+            if (permanentlyDenied) {
+                openNotificationSettings(context)
+            }
+        }
+    }
+
+    val onEnableNotifications: () -> Unit = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            openNotificationSettings(context)
+        }
+    }
+
     LaunchedEffect(Unit) {
         viewModel.loadSavedMovies()
     }
@@ -40,6 +100,10 @@ fun LibraryScreen(
             text = "My library",
             style = MaterialTheme.typography.headlineLarge,
         )
+
+        if (!notificationsEnabled) {
+            NotificationsPermissionCard(onEnable = onEnableNotifications)
+        }
 
         when {
             viewModel.isLoading -> {
@@ -175,4 +239,53 @@ private fun SavedMovieCard(
             }
         }
     }
+}
+
+@Composable
+private fun NotificationsPermissionCard(onEnable: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = LightGrayCard
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Recordatorios de películas pendientes",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Activa las notificaciones para recibir un recordatorio diario de las películas que aún tienes por ver.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Button(
+                onClick = onEnable,
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text("Activar notificaciones")
+            }
+        }
+    }
+}
+
+private fun openNotificationSettings(context: Context) {
+    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    context.startActivity(intent)
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
