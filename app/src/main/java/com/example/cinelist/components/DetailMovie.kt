@@ -209,10 +209,18 @@ fun DetailMovie(
                                     )
                                 }
 
-                                RatingSlider(
-                                    rating = savedMovie.userRating,
-                                    onRatingChange = onRatingChange
-                                )
+                                if (savedMovie.isWatched) {
+                                    RatingSlider(
+                                        rating = savedMovie.userRating,
+                                        onRatingChange = onRatingChange
+                                    )
+                                } else {
+                                    Text(
+                                        text = "Marca la película como vista para poder calificarla.",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = infoColor
+                                    )
+                                }
                             }
 
                             savedMovieError?.let { message ->

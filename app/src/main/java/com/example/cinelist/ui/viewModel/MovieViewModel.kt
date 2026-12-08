@@ -184,6 +184,11 @@ class MovieViewModel(
     fun setSavedMovieRating(rating: Double) {
         val saved = savedMovie ?: return
 
+        if (!saved.isWatched) {
+            savedMovieError = "Solo puedes calificar una película marcada como vista"
+            return
+        }
+
         viewModelScope.launch {
             savedMovieError = null
 
